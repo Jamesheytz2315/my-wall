@@ -1,36 +1,28 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# My Wall
 
-## Getting Started
+A 2008 Facebook-style wall. Type a message, press **Share**, and it appears at the top of the feed, live, on every open page.
 
-First, run the development server:
+Built with Next.js, React 19, Supabase, Tailwind CSS and shadcn/ui.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Features
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Posts are saved in Supabase, and the feed shows the newest 50 first
+- New posts arrive without a refresh, through Supabase Realtime
+- 280-character limit, enforced in the page and in the database
+- Optional name on each post ("Guest" if left blank), no login
+- Loading, empty and error states, and a layout that works on phones
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Run it locally
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Create a Supabase project and run [`supabase/schema.sql`](supabase/schema.sql) in its SQL editor.
+2. Copy `.env.example` to `.env.local` and fill in your project URL and public (anon) key.
+3. Run `npm install`, then `npm run dev`, and open http://localhost:3000.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+Import the repository on Vercel and add the same two environment variables:
+`NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Security
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The anon key is meant to be public. Row Level Security and column grants let visitors read and add posts, but not edit or delete them or set their timestamps.
