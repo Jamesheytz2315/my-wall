@@ -9,7 +9,7 @@ Built with Next.js, React 19, Supabase, Tailwind CSS and shadcn/ui.
 - Posts are saved in Supabase, and the feed shows the newest 50 first
 - New posts arrive without a refresh, through Supabase Realtime
 - 280-character limit, enforced in the page and in the database
-- Optional name on each post ("Guest" if left blank), no login
+- No login: every post carries the wall owner's name, set in [`lib/profile.ts`](lib/profile.ts)
 - Loading, empty and error states, and a layout that works on phones
 
 ## Run it locally

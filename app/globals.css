@@ -6,16 +6,16 @@
 :root {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #333333;
-  --primary: #3b5998;
+  --foreground: #1e1e1e;
+  --primary: #228be6;
   --primary-foreground: #ffffff;
-  --muted: #eceff5;
-  --muted-foreground: #6a6f7b;
-  --border: #d8dfea;
-  --input: #bdc7d8;
-  --ring: #3b5998;
+  --muted: #f1f3f5;
+  --muted-foreground: #5c636a;
+  --border: #ced4da;
+  --input: #a5b4c4;
+  --ring: #228be6;
   --destructive: #b3261e;
-  --page: #f7f7f7;
+  --composer: #e7f5ff;
 }
 
 @theme inline {
@@ -29,7 +29,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-destructive: var(--destructive);
-  --color-page: var(--page);
+  --color-composer: var(--composer);
   --font-sans: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif;
   --animate-post-in: post-in 300ms ease-out;
 
@@ -48,7 +48,7 @@
 }
 
 body {
-  background: var(--page);
+  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
 }

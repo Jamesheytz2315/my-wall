@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import {
   MAX_LENGTH,
-  MAX_NAME_LENGTH,
   countCharacters,
   createPost,
   fetchPosts,
@@ -75,14 +74,7 @@ export function Wall({ initialPosts }: { initialPosts: Post[] | null }) {
   }
 
   return (
-    <section aria-labelledby="wall-heading" className="min-w-0">
-      <h2
-        id="wall-heading"
-        className="border-b pb-2 text-lg font-bold text-primary"
-      >
-        Wall
-      </h2>
-
+    <>
       <Composer
         onPosted={(post) => {
           setNow(Date.now())
@@ -107,40 +99,30 @@ export function Wall({ initialPosts }: { initialPosts: Post[] | null }) {
 
       <ul aria-live="polite">
         {posts.map((post) => (
-          <li
-            key={post.id}
-            className="flex gap-3 border-b py-3 motion-safe:animate-post-in"
-          >
-            <span
-              aria-hidden="true"
-              className="flex size-10 shrink-0 items-center justify-center bg-muted font-bold text-primary"
-            >
-              {Array.from(post.author_name)[0].toUpperCase()}
-            </span>
-            <div className="min-w-0 text-sm">
-              <p className="font-bold wrap-anywhere text-primary">
+          <li key={post.id} className="border-b py-3 motion-safe:animate-post-in">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="min-w-0 font-bold wrap-anywhere">
                 {post.author_name}
-              </p>
-              <p className="mt-0.5 leading-relaxed wrap-anywhere whitespace-pre-wrap">
-                {post.body}
               </p>
               <time
                 dateTime={post.created_at}
-                className="mt-1 block min-h-4 text-xs text-muted-foreground"
+                className="shrink-0 text-xs text-muted-foreground"
               >
                 {now !== null && timeAgo(post.created_at, now)}
               </time>
             </div>
+            <p className="mt-0.5 leading-relaxed wrap-anywhere whitespace-pre-wrap">
+              {post.body}
+            </p>
           </li>
         ))}
       </ul>
-    </section>
+    </>
   )
 }
 
 function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
   const [message, setMessage] = useState("")
-  const [name, setName] = useState("")
   const [sharing, setSharing] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -153,7 +135,7 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
     setSharing(true)
     setFailed(false)
     try {
-      onPosted(await createPost(supabase, message, name))
+      onPosted(await createPost(supabase, message))
       setMessage("")
     } catch (error) {
       console.error("Could not share the post", error)
@@ -164,7 +146,7 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-3 border bg-muted p-3">
+    <form onSubmit={handleSubmit} className="mt-2">
       <label htmlFor="message" className="sr-only">
         Message
       </label>
@@ -172,40 +154,29 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
         id="message"
         value={message}
         onChange={(event) => setMessage(event.target.value)}
-        placeholder="Write something..."
+        placeholder="What's on your mind?"
         aria-describedby="remaining"
         aria-invalid={remaining < 0}
         readOnly={sharing}
-        className="rounded-none bg-background shadow-none"
+        className="min-h-20 bg-composer shadow-none md:text-base"
       />
-      <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs">
-        <label className="flex items-center gap-2">
-          Name
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={MAX_NAME_LENGTH}
-            placeholder="Guest"
-            autoComplete="name"
-            className="h-8 w-20 border border-input bg-background px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:w-36 sm:text-sm"
-          />
-        </label>
-        <span
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <p
           id="remaining"
           className={cn(
-            "ml-auto text-muted-foreground tabular-nums",
+            "text-xs text-muted-foreground tabular-nums",
             remaining < 0 && "font-bold text-destructive"
           )}
         >
           {remaining < 0
-            ? `${-remaining} over the limit`
-            : `${remaining} left`}
-        </span>
+            ? `${-remaining} characters over the limit`
+            : `${remaining} characters remaining`}
+        </p>
         <Button
           type="submit"
-          size="sm"
+          size="lg"
           disabled={!canShare}
-          className="rounded-none"
+          className="text-xl font-bold"
         >
           {sharing ? "Sharing..." : "Share"}
         </Button>

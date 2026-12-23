@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js"
+import { profile } from "@/lib/profile"
 
 export const MAX_LENGTH = 280
-export const MAX_NAME_LENGTH = 40
 export const FEED_SIZE = 50
 
 export type Post = {
@@ -30,12 +30,11 @@ export async function fetchPosts(client: SupabaseClient): Promise<Post[]> {
 
 export async function createPost(
   client: SupabaseClient,
-  body: string,
-  authorName: string
+  body: string
 ): Promise<Post> {
   const { data, error } = await client
     .from("posts")
-    .insert({ body, author_name: authorName.trim() || "Guest" })
+    .insert({ body, author_name: profile.name })
     .select(COLUMNS)
     .single()
   if (error) throw error

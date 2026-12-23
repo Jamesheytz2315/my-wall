@@ -1,7 +1,9 @@
 import { Suspense } from "react"
+import Image from "next/image"
 import { connection } from "next/server"
 import { Wall } from "@/components/wall"
 import { fetchPosts, type Post } from "@/lib/posts"
+import { profile } from "@/lib/profile"
 import { supabase } from "@/lib/supabase"
 
 async function loadPosts(): Promise<Post[] | null> {
@@ -22,43 +24,53 @@ async function LoadedWall() {
 
 export default function Home() {
   return (
-    <>
-      <header className="bg-primary text-primary-foreground">
-        <div className="mx-auto flex h-11 max-w-4xl items-center px-4">
-          <h1 className="text-xl font-bold tracking-tight">mywall</h1>
-        </div>
+    <div className="mx-auto max-w-5xl p-2 sm:p-3">
+      <header className="rounded-md bg-primary px-3 py-2 text-xl font-bold text-primary-foreground">
+        wall
       </header>
 
-      <main className="mx-auto grid max-w-4xl gap-5 bg-background px-4 py-5 sm:min-h-[calc(100vh-2.75rem)] sm:grid-cols-[180px_1fr] sm:border-x">
-        <aside className="flex items-start gap-3 text-xs sm:block">
-          <svg
-            viewBox="0 0 180 180"
-            aria-hidden="true"
-            className="w-16 shrink-0 border bg-muted sm:w-full"
-          >
-            <circle cx="90" cy="68" r="34" fill="#a9b6d0" />
-            <path d="M22 180c0-42 30-66 68-66s68 24 68 66z" fill="#a9b6d0" />
-          </svg>
-          <section className="flex-1 sm:mt-4">
-            <h2 className="border-t border-primary/40 bg-muted px-2 py-1 font-bold text-primary">
+      <main className="grid gap-x-6 gap-y-5 px-1 py-4 sm:grid-cols-[220px_1fr]">
+        <aside className="flex items-start gap-4 sm:block">
+          <Image
+            src={profile.photo}
+            alt={profile.name}
+            width={440}
+            height={440}
+            sizes="(min-width: 640px) 220px, 128px"
+            preload
+            className="aspect-square w-32 shrink-0 object-cover object-top sm:w-full"
+          />
+          <section className="min-w-0 flex-1 text-sm sm:mt-6">
+            <h2 className="rounded-md border bg-muted px-3 py-1.5">
               Information
             </h2>
-            <p className="px-2 py-2 leading-relaxed">
-              Everyone can read this wall and write on it. No account needed.
-            </p>
+            <dl className="mt-1 space-y-4 rounded-md border px-3 py-3">
+              <div>
+                <dt className="font-bold">Networks</dt>
+                <dd>{profile.network}</dd>
+              </div>
+              <div>
+                <dt className="font-bold">Current City</dt>
+                <dd>{profile.city}</dd>
+              </div>
+            </dl>
           </section>
         </aside>
 
-        <Suspense
-          fallback={
-            <p role="status" className="text-sm text-muted-foreground">
-              Loading posts...
-            </p>
-          }
-        >
-          <LoadedWall />
-        </Suspense>
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold">{profile.name}</h1>
+          <h2 className="mt-3 text-lg">Wall</h2>
+          <Suspense
+            fallback={
+              <p role="status" className="mt-3 text-sm text-muted-foreground">
+                Loading posts...
+              </p>
+            }
+          >
+            <LoadedWall />
+          </Suspense>
+        </div>
       </main>
-    </>
+    </div>
   )
 }
