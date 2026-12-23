@@ -41,7 +41,7 @@ export default function Home() {
               preload
               className="aspect-square w-full rounded-md object-cover object-top"
             />
-            <h1 className="mt-3 text-lg leading-tight font-bold sm:text-xl">
+            <h1 className="mt-3 text-lg leading-tight font-bold">
               {profile.name}
             </h1>
           </div>
