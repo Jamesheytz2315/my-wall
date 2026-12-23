@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
+/* The wall is always light, even when the visitor's system is dark. */
+@custom-variant dark (&:is(.dark *));
+
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #333333;
   --primary: #3b5998;
