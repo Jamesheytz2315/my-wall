@@ -31,16 +31,21 @@ export default function Home() {
 
       <main className="grid gap-x-6 gap-y-5 px-1 py-4 sm:grid-cols-[220px_1fr]">
         <aside className="flex items-start gap-4 sm:block">
-          <Image
-            src={profile.photo}
-            alt={profile.name}
-            width={440}
-            height={440}
-            sizes="(min-width: 640px) 220px, 128px"
-            preload
-            className="aspect-square w-32 shrink-0 object-cover object-top sm:w-full"
-          />
-          <section className="min-w-0 flex-1 text-sm sm:mt-6">
+          <div className="w-32 shrink-0 sm:w-full">
+            <Image
+              src={profile.photo}
+              alt={profile.name}
+              width={440}
+              height={440}
+              sizes="(min-width: 640px) 220px, 128px"
+              preload
+              className="aspect-square w-full rounded-md object-cover object-top"
+            />
+            <h1 className="mt-3 text-lg leading-tight font-bold sm:text-xl">
+              {profile.name}
+            </h1>
+          </div>
+          <section className="min-w-0 flex-1 text-sm sm:mt-5">
             <h2 className="rounded-md border bg-muted px-3 py-1.5">
               Information
             </h2>
@@ -58,11 +63,9 @@ export default function Home() {
         </aside>
 
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold">{profile.name}</h1>
-          <h2 className="mt-3 text-lg">Wall</h2>
           <Suspense
             fallback={
-              <p role="status" className="mt-3 text-sm text-muted-foreground">
+              <p role="status" className="text-sm text-muted-foreground">
                 Loading posts...
               </p>
             }

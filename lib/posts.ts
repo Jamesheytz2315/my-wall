@@ -8,10 +8,11 @@ export type Post = {
   id: string
   author_name: string
   body: string
+  photo_path: string | null
   created_at: string
 }
 
-const COLUMNS = "id, author_name, body, created_at"
+const COLUMNS = "id, author_name, body, photo_path, created_at"
 
 /** Postgres counts characters, JavaScript counts UTF-16 units: 😀 is 1, not 2. */
 export function countCharacters(text: string) {
@@ -30,11 +31,12 @@ export async function fetchPosts(client: SupabaseClient): Promise<Post[]> {
 
 export async function createPost(
   client: SupabaseClient,
-  body: string
+  body: string,
+  photoPath: string | null
 ): Promise<Post> {
   const { data, error } = await client
     .from("posts")
-    .insert({ body, author_name: profile.name })
+    .insert({ body, photo_path: photoPath, author_name: profile.name })
     .select(COLUMNS)
     .single()
   if (error) throw error

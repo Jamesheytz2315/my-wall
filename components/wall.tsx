@@ -1,8 +1,16 @@
 "use client"
 
-import { useCallback, useEffect, useState, type FormEvent } from "react"
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react"
+import { ImageIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { PHOTO_TYPES, photoProblem, photoUrl, uploadPhoto } from "@/lib/photos"
 import {
   MAX_LENGTH,
   countCharacters,
@@ -111,9 +119,20 @@ export function Wall({ initialPosts }: { initialPosts: Post[] | null }) {
                 {now !== null && timeAgo(post.created_at, now)}
               </time>
             </div>
-            <p className="mt-0.5 leading-relaxed wrap-anywhere whitespace-pre-wrap">
-              {post.body}
-            </p>
+            {post.body && (
+              <p className="mt-0.5 leading-relaxed wrap-anywhere whitespace-pre-wrap">
+                {post.body}
+              </p>
+            )}
+            {post.photo_path && supabase && (
+              // The size is unknown and GIFs must keep moving, so no next/image.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={photoUrl(supabase, post.photo_path)}
+                alt={`Photo shared by ${post.author_name}`}
+                className="mt-2 max-h-96 max-w-full rounded-md sm:max-w-80"
+              />
+            )}
           </li>
         ))}
       </ul>
@@ -123,11 +142,33 @@ export function Wall({ initialPosts }: { initialPosts: Post[] | null }) {
 
 function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
   const [message, setMessage] = useState("")
+  const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(
+    null
+  )
+  const [photoError, setPhotoError] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
   const [failed, setFailed] = useState(false)
 
   const remaining = MAX_LENGTH - countCharacters(message)
-  const canShare = message.trim() !== "" && remaining >= 0 && !sharing
+  const canShare =
+    (message.trim() !== "" || photo !== null) && remaining >= 0 && !sharing
+
+  function removePhoto() {
+    if (photo) URL.revokeObjectURL(photo.preview)
+    setPhoto(null)
+  }
+
+  function handlePhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    // Cleared so that choosing the same file again still counts as a change.
+    event.target.value = ""
+    if (!file) return
+    const problem = photoProblem(file)
+    setPhotoError(problem)
+    if (problem) return
+    removePhoto()
+    setPhoto({ file, preview: URL.createObjectURL(file) })
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -135,8 +176,10 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
     setSharing(true)
     setFailed(false)
     try {
-      onPosted(await createPost(supabase, message))
+      const path = photo ? await uploadPhoto(supabase, photo.file) : null
+      onPosted(await createPost(supabase, message.trim() ? message : "", path))
       setMessage("")
+      removePhoto()
     } catch (error) {
       console.error("Could not share the post", error)
       setFailed(true)
@@ -146,7 +189,7 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-2">
+    <form onSubmit={handleSubmit}>
       <label htmlFor="message" className="sr-only">
         Message
       </label>
@@ -160,18 +203,59 @@ function Composer({ onPosted }: { onPosted: (post: Post) => void }) {
         readOnly={sharing}
         className="min-h-20 bg-composer shadow-none md:text-base"
       />
-      <div className="mt-2 flex items-start justify-between gap-3">
-        <p
-          id="remaining"
-          className={cn(
-            "text-xs text-muted-foreground tabular-nums",
-            remaining < 0 && "font-bold text-destructive"
-          )}
-        >
-          {remaining < 0
-            ? `${-remaining} characters over the limit`
-            : `${remaining} characters remaining`}
+      <p
+        id="remaining"
+        className={cn(
+          "mt-2 text-xs text-muted-foreground tabular-nums",
+          remaining < 0 && "font-bold text-destructive"
+        )}
+      >
+        {remaining < 0
+          ? `${-remaining} characters over the limit`
+          : `${remaining} characters remaining`}
+      </p>
+
+      {photo ? (
+        <div className="mt-3 flex items-center gap-3 rounded-md border border-dashed border-input p-3 text-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo.preview}
+            alt="Photo to share"
+            className="size-20 shrink-0 rounded-md object-cover"
+          />
+          <p className="min-w-0 flex-1 truncate">{photo.file.name}</p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={sharing}
+            onClick={removePhoto}
+          >
+            Remove
+          </Button>
+        </div>
+      ) : (
+        <label className="mt-3 flex cursor-pointer flex-col items-center rounded-md border border-dashed border-input px-3 py-4 text-center text-sm text-muted-foreground hover:bg-composer has-focus-visible:border-ring has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50">
+          <input
+            type="file"
+            accept={PHOTO_TYPES}
+            onChange={handlePhoto}
+            disabled={sharing}
+            className="sr-only"
+          />
+          <ImageIcon aria-hidden className="mb-1.5 size-6" />
+          <span>
+            <span className="font-bold">Click to add photo</span> (optional)
+          </span>
+          <span className="mt-0.5 text-xs">JPG, PNG, GIF up to 5MB</span>
+        </label>
+      )}
+      {photoError && (
+        <p role="alert" className="mt-2 text-xs text-destructive">
+          {photoError}
         </p>
+      )}
+
+      <div className="mt-3 flex justify-end">
         <Button
           type="submit"
           size="lg"
